@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>知识库管理台</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  </head>
+  <body>
+    <div id="app" class="layout">
+      <aside class="sidebar">
+        <h1>📚 知识库</h1>
+        <button class="btn-primary" @click="openCreateModal">+ 新建知识条目</button>
+
+        <div class="filter-block">
+          <label>搜索</label>
+          <input v-model="searchKeyword" placeholder="输入关键词" />
+        </div>
+
+        <div class="filter-block">
+          <label>分类</label>
+          <select v-model="activeCategory">
+            <option value="全部">全部</option>
+            <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
+          </select>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="toolbar">
+          <h2>条目列表</h2>
+          <span class="count">共 {{ filteredArticles.length }} 条</span>
+        </header>
+
+        <section class="article-list" v-if="filteredArticles.length">
+          <article class="card" v-for="item in filteredArticles" :key="item.id" @click="selectArticle(item)">
+            <div class="card-top">
+              <h3>{{ item.title }}</h3>
+              <span class="tag">{{ item.category }}</span>
+            </div>
+            <p>{{ item.summary }}</p>
+            <small>更新时间：{{ item.updatedAt }}</small>
+          </article>
+        </section>
+
+        <section class="empty" v-else>
+          <p>没有匹配的知识条目，试试更换筛选条件。</p>
+        </section>
+      </main>
+
+      <section class="detail" v-if="currentArticle">
+        <h2>{{ currentArticle.title }}</h2>
+        <div class="meta">
+          <span>{{ currentArticle.category }}</span>
+          <span>{{ currentArticle.updatedAt }}</span>
+        </div>
+        <p>{{ currentArticle.content }}</p>
+      </section>
+
+      <section class="detail empty" v-else>
+        <p>点击左侧条目查看详情。</p>
+      </section>
+
+      <div class="modal-mask" v-if="isModalOpen" @click.self="closeCreateModal">
+        <div class="modal">
+          <h3>新建知识条目</h3>
+          <label>标题</label>
+          <input v-model="draft.title" />
+
+          <label>分类</label>
+          <input v-model="draft.category" placeholder="例如：产品、研发、运营" />
+
+          <label>摘要</label>
+          <textarea v-model="draft.summary"></textarea>
+
+          <label>正文</label>
+          <textarea v-model="draft.content" rows="4"></textarea>
+
+          <div class="actions">
+            <button @click="closeCreateModal">取消</button>
+            <button class="btn-primary" @click="createArticle">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
